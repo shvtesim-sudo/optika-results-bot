@@ -1,9 +1,0 @@
-# Настройки Cloudflare Worker. Имя должно совпадать с именем Worker в Cloudflare.
-name = "optika-results"
-main = "worker.js"
-compatibility_date = "2024-11-01"
-# Не трогать переменные, заданные в панели Cloudflare (например, ADMIN_CHAT_ID).
-keep_vars = true
-
-[observability]
-enabled = true

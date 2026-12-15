@@ -1,0 +1,36 @@
+name: Telegram-бот
+
+on:
+  schedule:
+    # Каждые 30 минут: так бот укладывается в бесплатные минуты GitHub Actions
+    # для закрытого репозитория. В открытом репозитории можно поставить '*/5 * * * *'.
+    - cron: '*/30 * * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: telegram-bot
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Обработать новые сообщения
+        run: node bot.mjs
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+      # GitHub отключает расписание, если в репозитории 60 дней нет изменений. Включаем его обратно.
+      - name: Не дать расписанию отключиться
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/bot.yml/enable" || true
+        env:
+          GH_TOKEN: ${{ github.token }}
